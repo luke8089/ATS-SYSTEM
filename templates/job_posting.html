@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Postings - CV Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeInUp { from{opacity:0;transform:translateY(25px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+        @keyframes slideDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes slideRight { from{opacity:0;transform:translateX(-25px)} to{opacity:1;transform:translateX(0)} }
+        @keyframes slideLeft { from{opacity:0;transform:translateX(25px)} to{opacity:1;transform:translateX(0)} }
+        @keyframes scaleIn { from{opacity:0;transform:scale(.9)} to{opacity:1;transform:scale(1)} }
+        @keyframes popIn { 0%{opacity:0;transform:scale(.5)} 70%{transform:scale(1.05)} 100%{opacity:1;transform:scale(1)} }
+
+        .anim-up { opacity:0; animation:fadeInUp .6s ease forwards }
+        .anim-in { opacity:0; animation:fadeIn .6s ease forwards }
+        .anim-down { opacity:0; animation:slideDown .5s ease forwards }
+        .anim-right { opacity:0; animation:slideRight .6s ease forwards }
+        .anim-left { opacity:0; animation:slideLeft .6s ease forwards }
+        .anim-scale { opacity:0; animation:scaleIn .5s ease forwards }
+        .anim-pop { opacity:0; animation:popIn .5s ease forwards }
+
+        .card-hover { transition:all .3s ease }
+        .card-hover:hover { transform:translateY(-4px); box-shadow:0 12px 40px rgba(0,0,0,.08) }
+        .nav-link { position:relative; transition:all .2s ease }
+        .nav-link::after { content:''; position:absolute; bottom:-1px; left:50%; width:0; height:2px; background:#3b82f6; transition:all .3s ease; transform:translateX(-50%) }
+        .nav-link:hover::after { width:80% }
+        .nav-active::after { width:80% !important }
+
+        .job-card { transition:all .4s cubic-bezier(.4,0,.2,1) }
+        .job-card:hover { transform:translateY(-3px) translateX(2px); box-shadow:0 12px 35px rgba(0,0,0,.08) }
+        .skill-tag { transition:all .2s ease }
+        .skill-tag:hover { transform:scale(1.08); box-shadow:0 2px 8px rgba(124,58,237,.2) }
+
+        .form-input { transition:all .3s ease }
+        .form-input:focus { transform:translateY(-1px); box-shadow:0 4px 15px rgba(59,130,246,.15) }
+
+        .btn-create { position:relative; overflow:hidden; transition:all .3s ease }
+        .btn-create::after { content:''; position:absolute; top:-50%;left:-50%;width:200%;height:200%; background:linear-gradient(to right,transparent 40%,rgba(255,255,255,.15) 50%,transparent 60%); transform:rotate(25deg) translateX(-100%); transition:none }
+        .btn-create:hover::after { transform:rotate(25deg) translateX(100%); transition:transform .8s ease }
+        .btn-create:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(37,99,235,.3) }
+
+        .action-btn { transition:all .2s ease }
+        .action-btn:hover { transform:translateY(-1px) }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <nav class="bg-white border-b border-gray-200 shadow-sm anim-down">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center hover:rotate-12 transition-transform duration-500">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold text-gray-800">CV Analyzer</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Dashboard</a>
+                    <a href="{{ url_for('upload_cv') }}" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Upload CV</a>
+                    <a href="{{ url_for('job_posting') }}" class="nav-link nav-active px-4 py-2 rounded-lg text-sm font-medium bg-blue-50 text-blue-700">Job Postings</a>
+                    <a href="{{ url_for('candidates') }}" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Candidates</a>
+                </div>
+                <a href="{{ url_for('logout') }}" class="text-sm text-red-500 hover:text-red-700 font-medium transition-colors">Logout</a>
+            </div>
+        </div>
+        <div class="md:hidden border-t border-gray-200 px-4 py-2 flex space-x-2 overflow-x-auto">
+            <a href="{{ url_for('dashboard') }}" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 whitespace-nowrap">Dashboard</a>
+            <a href="{{ url_for('upload_cv') }}" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 whitespace-nowrap">Upload CV</a>
+            <a href="{{ url_for('job_posting') }}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 whitespace-nowrap">Job Postings</a>
+            <a href="{{ url_for('candidates') }}" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 whitespace-nowrap">Candidates</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="mb-6 p-4 rounded-xl text-sm anim-up
+            {% if category == 'error' %}bg-red-50 text-red-700 border border-red-200
+            {% else %}bg-green-50 text-green-700 border border-green-200{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Create Job Form -->
+            <div class="lg:col-span-1 anim-right" style="animation-delay:.15s">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-8 card-hover">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-1">Create Job Posting</h2>
+                    <p class="text-sm text-gray-500 mb-6">Define job requirements for candidate matching</p>
+
+                    <form method="POST" action="{{ url_for('job_posting') }}">
+                        <div class="mb-4">
+                            <label for="job_title" class="block text-sm font-medium text-gray-700 mb-1">Job Title</label>
+                            <input type="text" name="job_title" id="job_title" required
+                                   class="form-input w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                   placeholder="e.g. AI Engineer">
+                        </div>
+                        <div class="mb-4">
+                            <label for="required_skills" class="block text-sm font-medium text-gray-700 mb-1">Required Skills</label>
+                            <input type="text" name="required_skills" id="required_skills" required
+                                   class="form-input w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                                   placeholder="python, machine learning, tensorflow">
+                            <p class="text-xs text-gray-400 mt-1">Separate skills with commas</p>
+                        </div>
+                        <div class="mb-6">
+                            <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Job Description</label>
+                            <textarea name="description" id="description" rows="5"
+                                      class="form-input w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm resize-none"
+                                      placeholder="Describe the job role, responsibilities, and requirements..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-create w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm active:scale-95">
+                            Create Job Posting
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Jobs List -->
+            <div class="lg:col-span-2">
+                <div class="mb-6 anim-right" style="animation-delay:.1s">
+                    <h1 class="text-2xl font-bold text-gray-900">Job Postings</h1>
+                    <p class="text-gray-500 mt-1">{{ jobs|length }} job{{ 's' if jobs|length != 1 }} posted</p>
+                </div>
+
+                {% if jobs %}
+                <div class="space-y-4">
+                    {% for job in jobs %}
+                    <div class="job-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6 anim-left" style="animation-delay:{{ 0.2 + loop.index0 * 0.1 }}s">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-gray-900">{{ job.job_title }}</h3>
+                                <p class="text-xs text-gray-400 mt-1">Posted {{ job.created_at.strftime('%b %d, %Y') if job.created_at else 'N/A' }}</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <a href="{{ url_for('candidates', job_id=job.id) }}"
+                                   class="action-btn px-3 py-1.5 bg-blue-50 text-blue-600 text-xs font-medium rounded-lg hover:bg-blue-100">
+                                    View Matches
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_job', job_id=job.id) }}" class="inline"
+                                      onsubmit="return confirm('Delete this job posting?')">
+                                    <button type="submit" class="action-btn px-3 py-1.5 bg-red-50 text-red-600 text-xs font-medium rounded-lg hover:bg-red-100">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <p class="text-xs font-medium text-gray-500 uppercase mb-2">Required Skills</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                {% for skill in job.required_skills.split(',') %}
+                                <span class="skill-tag px-2.5 py-1 bg-purple-50 text-purple-700 text-xs rounded-full font-medium cursor-default">{{ skill.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% if job.description %}
+                        <p class="mt-3 text-sm text-gray-600 line-clamp-2">{{ job.description }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center anim-scale" style="animation-delay:.3s">
+                    <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                              d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                    <p class="text-gray-500 font-medium">No job postings yet</p>
+                    <p class="text-sm text-gray-400 mt-1">Create your first job posting using the form</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</body>
+</html>

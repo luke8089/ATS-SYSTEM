@@ -1,0 +1,8 @@
+flask
+spacy
+nltk
+scikit-learn
+pandas
+pdfminer.six
+python-docx
+mysql-connector-python

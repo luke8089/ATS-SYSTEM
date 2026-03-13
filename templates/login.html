@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CV Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeInUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+        @keyframes scaleIn { from { opacity:0; transform:scale(0.7); } to { opacity:1; transform:scale(1); } }
+        @keyframes slideLeft { from { opacity:0; transform:translateX(-20px); } to { opacity:1; transform:translateX(0); } }
+        @keyframes gradientShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+        @keyframes pulseGlow { 0%,100%{box-shadow:0 0 20px rgba(59,130,246,0.2)} 50%{box-shadow:0 0 50px rgba(59,130,246,0.4)} }
+        @keyframes orb1 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-50px) scale(1.1)} 66%{transform:translate(-20px,20px) scale(0.9)} }
+        @keyframes orb2 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(-40px,30px) scale(0.9)} 66%{transform:translate(20px,-40px) scale(1.1)} }
+        @keyframes typing { from{width:0} to{width:100%} }
+        @keyframes blink { 50%{border-color:transparent} }
+
+        body { background:linear-gradient(-45deg,#0f172a,#1e3a5f,#1e1b4b,#0f172a); background-size:400% 400%; animation:gradientShift 15s ease infinite; }
+        .anim-up { opacity:0; animation:fadeInUp .7s ease forwards }
+        .anim-in { opacity:0; animation:fadeIn .8s ease forwards }
+        .anim-scale { opacity:0; animation:scaleIn .6s ease forwards }
+        .anim-left { opacity:0; animation:slideLeft .6s ease forwards }
+        .login-card { opacity:0; animation:fadeInUp .7s .3s ease forwards, pulseGlow 4s 1s ease-in-out infinite }
+        .orb { position:absolute; border-radius:50%; filter:blur(80px); opacity:.12; pointer-events:none }
+        .orb-1 { width:300px;height:300px;background:#3b82f6;top:10%;left:10%;animation:orb1 8s ease-in-out infinite }
+        .orb-2 { width:250px;height:250px;background:#8b5cf6;bottom:15%;right:10%;animation:orb2 10s ease-in-out infinite }
+        .orb-3 { width:200px;height:200px;background:#06b6d4;top:60%;left:60%;animation:orb1 12s ease-in-out infinite reverse }
+        .btn-shine { position:relative; overflow:hidden }
+        .btn-shine::after { content:''; position:absolute; top:-50%;left:-50%;width:200%;height:200%; background:linear-gradient(to right,transparent 40%,rgba(255,255,255,.15) 50%,transparent 60%); transform:rotate(25deg) translateX(-100%); transition:none }
+        .btn-shine:hover::after { transform:rotate(25deg) translateX(100%); transition:transform .8s ease }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center relative overflow-hidden">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="w-full max-w-md px-4 relative z-10">
+        <!-- Logo -->
+        <div class="text-center mb-8 anim-scale">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl mb-4 shadow-lg shadow-blue-600/40 hover:rotate-12 transition-transform duration-500 cursor-default">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold text-white anim-in" style="animation-delay:.2s">CV Analyzer</h1>
+            <p class="text-blue-300 mt-2 anim-in" style="animation-delay:.4s">AI-Powered Recruitment System</p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="mb-4 p-4 rounded-lg text-sm anim-up
+            {% if category == 'error' %}bg-red-500/20 text-red-300 border border-red-500/30
+            {% else %}bg-green-500/20 text-green-300 border border-green-500/30{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- Login Card -->
+        <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-8 shadow-2xl login-card">
+            <h2 class="text-xl font-semibold text-white mb-6 anim-left" style="animation-delay:.5s">Sign in to your account</h2>
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="mb-5 anim-up" style="animation-delay:.6s">
+                    <label for="email" class="block text-sm font-medium text-blue-200 mb-2">Email Address</label>
+                    <input type="email" name="email" id="email" required
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-blue-300/50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 focus:-translate-y-0.5"
+                           placeholder="admin@ats.com">
+                </div>
+                <div class="mb-6 anim-up" style="animation-delay:.7s">
+                    <label for="password" class="block text-sm font-medium text-blue-200 mb-2">Password</label>
+                    <input type="password" name="password" id="password" required
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-blue-300/50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 focus:-translate-y-0.5"
+                           placeholder="••••••••">
+                </div>
+                <div class="anim-up" style="animation-delay:.8s">
+                    <button type="submit"
+                            class="btn-shine w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-0.5 shadow-lg shadow-blue-600/30 active:scale-95">
+                        Sign In
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        
+    </div>
+</body>
+</html>

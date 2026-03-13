@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis - {{ candidate.name }} - CV Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeInUp { from{opacity:0;transform:translateY(25px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+        @keyframes slideDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes slideRight { from{opacity:0;transform:translateX(-25px)} to{opacity:1;transform:translateX(0)} }
+        @keyframes slideLeft { from{opacity:0;transform:translateX(25px)} to{opacity:1;transform:translateX(0)} }
+        @keyframes scaleIn { from{opacity:0;transform:scale(.9)} to{opacity:1;transform:scale(1)} }
+        @keyframes popIn { 0%{opacity:0;transform:scale(.5)} 70%{transform:scale(1.05)} 100%{opacity:1;transform:scale(1)} }
+        @keyframes barFill { from{width:0} }
+        @keyframes countPulse { 0%{transform:scale(1)} 50%{transform:scale(1.15)} 100%{transform:scale(1)} }
+        @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+        @keyframes slideInStagger { from{opacity:0;transform:translateY(10px) scale(.95)} to{opacity:1;transform:translateY(0) scale(1)} }
+        @keyframes avatarPop { 0%{opacity:0;transform:scale(.3) rotate(-10deg)} 70%{transform:scale(1.1) rotate(2deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
+        @keyframes ringPulse { 0%{box-shadow:0 0 0 0 rgba(59,130,246,.4)} 70%{box-shadow:0 0 0 10px rgba(59,130,246,0)} 100%{box-shadow:0 0 0 0 rgba(59,130,246,0)} }
+
+        .anim-up { opacity:0; animation:fadeInUp .6s ease forwards }
+        .anim-in { opacity:0; animation:fadeIn .6s ease forwards }
+        .anim-down { opacity:0; animation:slideDown .5s ease forwards }
+        .anim-right { opacity:0; animation:slideRight .6s ease forwards }
+        .anim-left { opacity:0; animation:slideLeft .6s ease forwards }
+        .anim-scale { opacity:0; animation:scaleIn .5s ease forwards }
+        .anim-pop { opacity:0; animation:popIn .5s ease forwards }
+        .anim-stagger { opacity:0; animation:slideInStagger .4s ease forwards }
+        .anim-avatar { opacity:0; animation:avatarPop .6s ease forwards }
+        .bar-fill { animation:barFill 1.2s cubic-bezier(.4,0,.2,1) forwards }
+        .count-pulse { animation:countPulse .6s ease }
+
+        .card-hover { transition:all .3s ease }
+        .card-hover:hover { transform:translateY(-4px); box-shadow:0 12px 40px rgba(0,0,0,.08) }
+        .nav-link { position:relative; transition:all .2s ease }
+        .nav-link::after { content:''; position:absolute; bottom:-1px; left:50%; width:0; height:2px; background:#3b82f6; transition:all .3s ease; transform:translateX(-50%) }
+        .nav-link:hover::after { width:80% }
+
+        .skill-badge { transition:all .25s ease }
+        .skill-badge:hover { transform:scale(1.08) translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.1) }
+        .skill-matched { transition:all .25s ease }
+        .skill-matched:hover { transform:scale(1.08); box-shadow:0 3px 10px rgba(34,197,94,.2) }
+        .skill-missing { transition:all .25s ease }
+        .skill-missing:hover { transform:scale(1.08); box-shadow:0 3px 10px rgba(239,68,68,.2) }
+        .skill-extra { transition:all .25s ease }
+        .skill-extra:hover { transform:scale(1.08); box-shadow:0 3px 10px rgba(59,130,246,.2) }
+
+        .score-card { transition:all .4s cubic-bezier(.4,0,.2,1) }
+        .score-card:hover { transform:translateY(-3px); box-shadow:0 8px 30px rgba(0,0,0,.08) }
+        .score-big { transition:all .3s ease }
+        .score-big:hover { transform:scale(1.05) }
+
+        .avatar-ring { animation:ringPulse 2s ease-in-out infinite }
+        .back-link { transition:all .2s ease }
+        .back-link:hover { transform:translateX(-4px) }
+        .back-link:hover svg { transform:translateX(-2px) }
+        .back-link svg { transition:transform .2s ease }
+
+        .info-card { transition:all .3s ease }
+        .info-card:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.06) }
+
+        .section-divider { transition:all .5s ease }
+        .section-divider:hover { border-left-width:4px; padding-left:1.25rem }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <nav class="bg-white border-b border-gray-200 shadow-sm anim-down">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center hover:rotate-12 transition-transform duration-500">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold text-gray-800">CV Analyzer</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Dashboard</a>
+                    <a href="{{ url_for('upload_cv') }}" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Upload CV</a>
+                    <a href="{{ url_for('job_posting') }}" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Job Postings</a>
+                    <a href="{{ url_for('candidates') }}" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Candidates</a>
+                </div>
+                <a href="{{ url_for('logout') }}" class="text-sm text-red-500 hover:text-red-700 font-medium transition-colors">Logout</a>
+            </div>
+        </div>
+        <div class="md:hidden border-t border-gray-200 px-4 py-2 flex space-x-2 overflow-x-auto">
+            <a href="{{ url_for('dashboard') }}" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 whitespace-nowrap">Dashboard</a>
+            <a href="{{ url_for('upload_cv') }}" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 whitespace-nowrap">Upload CV</a>
+            <a href="{{ url_for('job_posting') }}" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 whitespace-nowrap">Job Postings</a>
+            <a href="{{ url_for('candidates') }}" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 whitespace-nowrap">Candidates</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Back link -->
+        <a href="{{ url_for('candidates') }}" class="back-link inline-flex items-center text-sm text-blue-600 hover:text-blue-800 mb-6 anim-right" style="animation-delay:.1s">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back to Candidates
+        </a>
+
+        <!-- Candidate Header -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6 card-hover anim-up" style="animation-delay:.15s">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="avatar-ring w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold anim-avatar" style="animation-delay:.25s">
+                        {{ candidate.name[0]|upper if candidate.name else '?' }}
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900 anim-right" style="animation-delay:.3s">{{ candidate.name }}</h1>
+                        <p class="text-gray-500 anim-right" style="animation-delay:.35s">{{ candidate.email or 'No email detected' }}</p>
+                    </div>
+                </div>
+                <div class="mt-4 sm:mt-0 flex items-center space-x-3">
+                    <span class="px-3 py-1 bg-green-50 text-green-700 text-sm font-medium rounded-full anim-pop" style="animation-delay:.4s">
+                        {{ candidate.experience_years }} yr{{ 's' if candidate.experience_years != 1 }} experience
+                    </span>
+                    <span class="px-3 py-1 bg-blue-50 text-blue-700 text-sm font-medium rounded-full anim-pop" style="animation-delay:.45s">
+                        {{ skills|length }} skill{{ 's' if skills|length != 1 }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Left Column -->
+            <div class="lg:col-span-1 space-y-6">
+
+                <!-- Skills -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 info-card anim-up" style="animation-delay:.2s">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Extracted Skills</h2>
+                    {% if skills %}
+                    <div class="flex flex-wrap gap-2">
+                        {% for skill in skills %}
+                        <span class="skill-badge px-3 py-1.5 bg-blue-50 text-blue-700 text-sm rounded-xl font-medium cursor-default anim-stagger" style="animation-delay:{{ 0.3 + loop.index0 * 0.04 }}s">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-gray-400 text-sm">No skills detected</p>
+                    {% endif %}
+                </div>
+
+                <!-- Education -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 info-card anim-up" style="animation-delay:.3s">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Education</h2>
+                    <div class="space-y-2">
+                        {% for edu in candidate.education.split(';') if candidate.education %}
+                        <div class="flex items-start space-x-2 anim-right" style="animation-delay:{{ 0.4 + loop.index0 * 0.1 }}s">
+                            <svg class="w-5 h-5 text-purple-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                            </svg>
+                            <p class="text-sm text-gray-700">{{ edu.strip() }}</p>
+                        </div>
+                        {% endfor %}
+                        {% if not candidate.education or candidate.education == 'Not detected' %}
+                        <p class="text-gray-400 text-sm">Not detected</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Experience -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 info-card anim-up" style="animation-delay:.4s">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Experience</h2>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center anim-pop" style="animation-delay:.55s">
+                            <span class="text-amber-700 font-bold text-lg count-pulse">{{ candidate.experience_years }}</span>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-700">Year{{ 's' if candidate.experience_years != 1 }} of Experience</p>
+                            <p class="text-xs text-gray-400">Detected from CV text</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CV File -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 info-card anim-up" style="animation-delay:.5s">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">CV File</h2>
+                    <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                        <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <div>
+                            <p class="text-sm font-medium text-gray-700">{{ candidate.cv_file }}</p>
+                            <p class="text-xs text-gray-400">Uploaded {{ candidate.created_at.strftime('%b %d, %Y') if candidate.created_at else 'N/A' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Job Matches -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 anim-left" style="animation-delay:.25s">
+                    <div class="px-6 py-4 border-b border-gray-100">
+                        <h2 class="text-lg font-semibold text-gray-900">Job Match Analysis</h2>
+                        <p class="text-sm text-gray-500">How this candidate matches against job postings</p>
+                    </div>
+
+                    {% if job_matches %}
+                    <div class="divide-y divide-gray-100">
+                        {% for jm in job_matches %}
+                        <div class="p-6 score-card section-divider border-l-2 border-transparent anim-up" style="animation-delay:{{ 0.3 + loop.index0 * 0.12 }}s">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">{{ jm.job_title }}</h3>
+                                    <p class="text-xs text-gray-400">Rank #{{ jm.ranking }}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="score-big text-3xl font-bold cursor-default {% if jm.score >= 0.7 %}text-green-600{% elif jm.score >= 0.4 %}text-amber-600{% else %}text-red-600{% endif %}">
+                                        {{ "%.0f"|format(jm.score * 100) }}%
+                                    </p>
+                                    <p class="text-xs text-gray-400">Match Score</p>
+                                </div>
+                            </div>
+
+                            <!-- Score Bar -->
+                            <div class="w-full bg-gray-200 rounded-full h-3 mb-4 overflow-hidden">
+                                <div class="h-3 rounded-full bar-fill
+                                    {% if jm.score >= 0.7 %}bg-gradient-to-r from-green-400 to-green-600
+                                    {% elif jm.score >= 0.4 %}bg-gradient-to-r from-amber-400 to-amber-600
+                                    {% else %}bg-gradient-to-r from-red-400 to-red-600{% endif %}"
+                                     style="width:{{ (jm.score * 100)|int }}%; animation-delay:{{ 0.5 + loop.index0 * 0.15 }}s"></div>
+                            </div>
+
+                            <!-- Skill Matching -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="anim-up" style="animation-delay:{{ 0.5 + loop.index0 * 0.12 }}s">
+                                    <p class="text-xs font-medium text-green-600 uppercase mb-2 flex items-center">
+                                        <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                        </svg>
+                                        Matched ({{ jm.matched|length }})
+                                    </p>
+                                    <div class="flex flex-wrap gap-1">
+                                        {% for s in jm.matched %}
+                                        <span class="skill-matched px-2 py-0.5 bg-green-50 text-green-700 text-xs rounded-full border border-green-200 cursor-default">{{ s }}</span>
+                                        {% endfor %}
+                                        {% if not jm.matched %}
+                                        <span class="text-xs text-gray-400">None</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="anim-up" style="animation-delay:{{ 0.55 + loop.index0 * 0.12 }}s">
+                                    <p class="text-xs font-medium text-red-600 uppercase mb-2 flex items-center">
+                                        <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                        </svg>
+                                        Missing ({{ jm.missing|length }})
+                                    </p>
+                                    <div class="flex flex-wrap gap-1">
+                                        {% for s in jm.missing %}
+                                        <span class="skill-missing px-2 py-0.5 bg-red-50 text-red-700 text-xs rounded-full border border-red-200 cursor-default">{{ s }}</span>
+                                        {% endfor %}
+                                        {% if not jm.missing %}
+                                        <span class="text-xs text-gray-400">None</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="anim-up" style="animation-delay:{{ 0.6 + loop.index0 * 0.12 }}s">
+                                    <p class="text-xs font-medium text-blue-600 uppercase mb-2 flex items-center">
+                                        <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                                        </svg>
+                                        Extra ({{ jm.extra|length }})
+                                    </p>
+                                    <div class="flex flex-wrap gap-1">
+                                        {% for s in jm.extra %}
+                                        <span class="skill-extra px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded-full border border-blue-200 cursor-default">{{ s }}</span>
+                                        {% endfor %}
+                                        {% if not jm.extra %}
+                                        <span class="text-xs text-gray-400">None</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="p-12 text-center anim-scale" style="animation-delay:.4s">
+                        <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        <p class="text-gray-500 font-medium">No job matches yet</p>
+                        <p class="text-sm text-gray-400 mt-1">
+                            <a href="{{ url_for('job_posting') }}" class="text-blue-600 hover:underline transition-colors">Create a job posting</a> to see match scores
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
