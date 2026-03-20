@@ -79,7 +79,7 @@ def extract_text(file_path: str) -> str:
     lower = file_path.lower()
     if lower.endswith(".pdf"):
         return extract_text_from_pdf(file_path)
-    elif lower.endswith(".docx"):y
+    elif lower.endswith(".docx"):
         return extract_text_from_docx(file_path)
     return ""
 
